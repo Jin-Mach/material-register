@@ -3,13 +3,17 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtSql import QSqlDatabase
 
+from material_register.db.config.db_constants import DATABASE_NAME
+from material_register.db.create_external_connection import (
+    create_external_connection,
+)
 from material_register.db.queries.export_queries.transactions_export_queries import (
     TransactionsExportQueries,
 )
 from material_register.domain.export_dataclass.transactions_dataclass import (
     TransactionsExportDay,
 )
-from material_register.init.db_init import DbInit
+from material_register.providers.paths_provider import PathsProvider
 from material_register.providers.performance_provider import PerformanceProvider
 from material_register.services.error_handler import ErrorHandler
 from material_register.services.export_service.excel.transactions_export.transactions_workbook import (
@@ -50,8 +54,11 @@ class TransactionsExportWorker(QObject):
             from_date = self.export_settings["from_date"]
             to_date = self.export_settings["to_date"]
             customer_id = self.export_settings["customer_id"]
-            ok, error, self.db_connection = DbInit.thread_connection(
-                "transactions_export_connection"
+            ok, self.db_connection, error = create_external_connection(
+                PathsProvider.database / f"{DATABASE_NAME}.db"
+                if PathsProvider.database is not None
+                else None,
+                "transactions_export_connection",
             )
             if not ok:
                 self.error.emit(error)

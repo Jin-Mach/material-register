@@ -1,5 +1,3 @@
-import uuid
-
 from PySide6.QtSql import QSqlDatabase
 
 from material_register.db.config.db_constants import DATABASE_NAME
@@ -28,19 +26,3 @@ class DbInit:
         except Exception as e:
             ErrorHandler.handle_error(e, LOGGER_DB, LOG_LEVEL_CRITICAL)
             return False, "DATABASE_FAILED"
-
-    @classmethod
-    def thread_connection(
-        cls, connection_name: str
-    ) -> tuple[
-        bool,
-        str,
-        QSqlDatabase | None,
-    ]:
-        connection_name = f"{connection_name}.{uuid.uuid4().hex}"
-        thread_connection = create_connection(
-            PathsProvider.database, cls.DATABASE_NAME, connection_name
-        )
-        if thread_connection is None:
-            return False, "THREAD_CONNECTION_FAILED", None
-        return True, "", thread_connection

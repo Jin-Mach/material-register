@@ -1,3 +1,4 @@
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -86,3 +87,24 @@ def test_find_missing_backup_when_current_year_directory_is_missing(
         backup_path, datetime(2026, 5, 15, tzinfo=UTC)
     )
     assert result == (2026, 4)
+
+
+def test_run_creates_backup_from_read_only_connection(tmp_path: Path) -> None:
+    database_path = tmp_path / "material_register.db"
+    backup_folder = tmp_path / "backup"
+    backup_folder.mkdir()
+    with sqlite3.connect(database_path) as database:
+        database.execute("CREATE TABLE customers (id INTEGER PRIMARY KEY)")
+        database.execute("CREATE TABLE categories (id INTEGER PRIMARY KEY)")
+        database.execute("CREATE TABLE commodities (id INTEGER PRIMARY KEY)")
+        database.execute("CREATE TABLE transactions (id INTEGER PRIMARY KEY)")
+        database.execute("INSERT INTO customers DEFAULT VALUES")
+    worker = DatabaseBackupWorker(tmp_path)
+    errors = []
+    worker.error.connect(errors.append)
+    worker.run()
+    assert not errors
+    backup_paths = list(backup_folder.rglob("*.db"))
+    assert len(backup_paths) == 1
+    with sqlite3.connect(backup_paths[0]) as backup:
+        assert backup.execute("SELECT COUNT(*) FROM customers").fetchone() == (1,)

@@ -5,10 +5,12 @@ from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtSql import QSqlDatabase
 
 from material_register.db.config.db_constants import DATABASE_NAME
+from material_register.db.create_external_connection import (
+    create_external_connection,
+)
 from material_register.db.queries.tools_queries.database_backup_queries import (
     DatabaseBackupQueries,
 )
-from material_register.init.db_init import DbInit
 from material_register.providers.performance_provider import PerformanceProvider
 from material_register.services.database_backup_service import DatabaseBackupService
 from material_register.utils.system import is_disk_writable
@@ -32,8 +34,8 @@ class DatabaseBackupWorker(QObject):
     def run(self) -> None:
         start = PerformanceProvider.start()
         try:
-            ok, _, self.db_connection = DbInit.thread_connection(
-                "database_backup_connection"
+            ok, self.db_connection, _ = create_external_connection(
+                self.database_path, "database_backup_connection"
             )
             if not ok:
                 self.error.emit("BACKUP_FAILED")

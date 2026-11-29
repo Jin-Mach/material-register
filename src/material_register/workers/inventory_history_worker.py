@@ -1,11 +1,15 @@
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtSql import QSqlDatabase
 
+from material_register.db.config.db_constants import DATABASE_NAME
+from material_register.db.create_external_connection import (
+    create_external_connection,
+)
 from material_register.db.queries.inventory_history_queries import (
     InventoryHistoryQueries,
 )
 from material_register.domain.inventory_dataclass import InventoryHistoryDataclass
-from material_register.init.db_init import DbInit
+from material_register.providers.paths_provider import PathsProvider
 from material_register.providers.performance_provider import PerformanceProvider
 from material_register.services.error_handler import ErrorHandler
 from material_register.ui.config.ui_constants import LOG_LEVEL_ERROR, LOGGER_DB
@@ -27,8 +31,11 @@ class InventoryHistoryWorker(QObject):
         start = PerformanceProvider.start()
         result_dataclass = None
         try:
-            ok, error, self.db_connection = DbInit.thread_connection(
-                "history_search_connection"
+            ok, self.db_connection, error = create_external_connection(
+                PathsProvider.database / f"{DATABASE_NAME}.db"
+                if PathsProvider.database is not None
+                else None,
+                "history_search_connection",
             )
             if not ok:
                 self.error.emit(error)

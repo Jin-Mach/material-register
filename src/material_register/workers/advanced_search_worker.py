@@ -1,6 +1,10 @@
 from PySide6.QtCore import QObject, Signal, Slot
 from PySide6.QtSql import QSqlDatabase
 
+from material_register.db.config.db_constants import DATABASE_NAME
+from material_register.db.create_external_connection import (
+    create_external_connection,
+)
 from material_register.db.queries.advanced_search_queries import AdvancedSearchQueries
 from material_register.db.queries.basic_database_queries import BasicDatabaseQueries
 from material_register.domain.advanced_search_dataclass import (
@@ -8,7 +12,7 @@ from material_register.domain.advanced_search_dataclass import (
     MaterialFiltersDataclass,
 )
 from material_register.domain.search_dataclass import SearchResultsDataclass
-from material_register.init.db_init import DbInit
+from material_register.providers.paths_provider import PathsProvider
 from material_register.providers.performance_provider import PerformanceProvider
 from material_register.services.search_service.advanced_filter_builder import (
     AdvancedFilterBuilder,
@@ -34,8 +38,11 @@ class AdvancedSearchWorker(QObject):
         start = PerformanceProvider.start()
         results_dataclass = None
         try:
-            ok, error, self.db_connection = DbInit.thread_connection(
-                "advanced_search_connection"
+            ok, self.db_connection, error = create_external_connection(
+                PathsProvider.database / f"{DATABASE_NAME}.db"
+                if PathsProvider.database is not None
+                else None,
+                "advanced_search_connection",
             )
             if not ok:
                 self.error.emit(error)
