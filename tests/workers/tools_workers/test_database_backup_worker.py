@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -93,12 +94,13 @@ def test_run_creates_backup_from_read_only_connection(tmp_path: Path) -> None:
     database_path = tmp_path / "material_register.db"
     backup_folder = tmp_path / "backup"
     backup_folder.mkdir()
-    with sqlite3.connect(database_path) as database:
-        database.execute("CREATE TABLE customers (id INTEGER PRIMARY KEY)")
-        database.execute("CREATE TABLE categories (id INTEGER PRIMARY KEY)")
-        database.execute("CREATE TABLE commodities (id INTEGER PRIMARY KEY)")
-        database.execute("CREATE TABLE transactions (id INTEGER PRIMARY KEY)")
-        database.execute("INSERT INTO customers DEFAULT VALUES")
+    with closing(sqlite3.connect(database_path)) as database:
+        with database:
+            database.execute("CREATE TABLE customers (id INTEGER PRIMARY KEY)")
+            database.execute("CREATE TABLE categories (id INTEGER PRIMARY KEY)")
+            database.execute("CREATE TABLE commodities (id INTEGER PRIMARY KEY)")
+            database.execute("CREATE TABLE transactions (id INTEGER PRIMARY KEY)")
+            database.execute("INSERT INTO customers DEFAULT VALUES")
     worker = DatabaseBackupWorker(tmp_path)
     errors = []
     worker.error.connect(errors.append)
@@ -106,5 +108,6 @@ def test_run_creates_backup_from_read_only_connection(tmp_path: Path) -> None:
     assert not errors
     backup_paths = list(backup_folder.rglob("*.db"))
     assert len(backup_paths) == 1
-    with sqlite3.connect(backup_paths[0]) as backup:
-        assert backup.execute("SELECT COUNT(*) FROM customers").fetchone() == (1,)
+    with closing(sqlite3.connect(backup_paths[0])) as backup:
+        with backup:
+            assert backup.execute("SELECT COUNT(*) FROM customers").fetchone() == (1,)
