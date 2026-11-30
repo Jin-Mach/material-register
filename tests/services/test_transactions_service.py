@@ -570,7 +570,7 @@ def test_update_transaction_remove_all_items(
     """)
     query.exec("UPDATE inventory SET stock = 10 WHERE commodity_id = 2")
     old_items = [TransactionItem(commodity_id=2, unit_count=4, price_per_unit=5)]
-    new_items: list[TransactionItem] = []
+    new_items = []
     dialog_old = {
         "transaction_type": "IN",
         "customer_id": 1,
@@ -644,7 +644,10 @@ def test_update_transaction_invalid_item_rolls_back_previous_changes(
         WHERE id = 1
     """)
     assert query.next()
-    assert tuple(query.value(index) for index in range(5)) == (
+    transaction_values = []
+    for index in range(5):
+        transaction_values.append(query.value(index))
+    assert tuple(transaction_values) == (
         "IN",
         1,
         "CASH",
@@ -657,11 +660,114 @@ def test_update_transaction_invalid_item_rolls_back_previous_changes(
         WHERE transaction_id = 1
     """)
     assert query.next()
-    assert tuple(float(query.value(index)) for index in range(3)) == (2.0, 10.0, 5.0)
+    item_values = []
+    for index in range(3):
+        item_values.append(float(query.value(index)))
+    assert tuple(item_values) == (2.0, 10.0, 5.0)
     assert not query.next()
     query.exec("SELECT stock FROM inventory WHERE commodity_id = 2")
     assert query.next()
     assert float(query.value(0)) == 10.0
+
+
+def test_update_transaction_inventory_failure_rolls_back_all_changes(
+    connection: QSqlDatabase,
+    transaction_schema,
+    items_schema,
+    inventory_schema,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("""
+        INSERT INTO transactions (
+            id, type, customer_id, payment_type, is_invoiced, notes
+        ) VALUES (1, 'IN', 1, 'CASH', 0, 'original')
+    """)
+    query.exec("""
+        INSERT INTO transaction_items (
+            transaction_id, commodity_id, unit_count, price_per_unit
+        ) VALUES (1, 2, 2, 5), (1, 3, 3, 7)
+    """)
+    query.exec("""
+        INSERT INTO inventory (commodity_id, stock)
+        VALUES (3, 80)
+    """)
+    query.exec("UPDATE inventory SET stock = 50 WHERE commodity_id = 2")
+    query.exec("""
+        CREATE TABLE inventory_update_counter (update_count INTEGER NOT NULL)
+    """)
+    query.exec("INSERT INTO inventory_update_counter VALUES (0)")
+    query.exec("""
+        CREATE TRIGGER fail_second_inventory_update
+        BEFORE UPDATE ON inventory
+        BEGIN
+            UPDATE inventory_update_counter
+            SET update_count = update_count + 1;
+            SELECT RAISE(ABORT, 'forced inventory update failure')
+            WHERE (SELECT update_count FROM inventory_update_counter) = 2;
+        END
+    """)
+    old_dialog_data = {
+        "transaction_type": "IN",
+        "customer_id": 1,
+        "payment_type": "CASH",
+        "is_invoiced": False,
+        "notes": "original",
+    }
+    new_dialog_data = old_dialog_data.copy()
+    new_dialog_data["notes"] = "updated"
+    old_items = [
+        TransactionItem(commodity_id=2, unit_count=2, price_per_unit=5),
+        TransactionItem(commodity_id=3, unit_count=3, price_per_unit=7),
+    ]
+    new_items = [
+        TransactionItem(commodity_id=2, unit_count=5, price_per_unit=6),
+        TransactionItem(commodity_id=3, unit_count=7, price_per_unit=8),
+    ]
+    ok, error, changed = TransactionsService.update_transaction(
+        connection,
+        1,
+        new_dialog_data,
+        old_dialog_data,
+        new_items,
+        old_items,
+    )
+    assert ok is False
+    assert "forced inventory update failure" in error
+    assert changed is False
+    query.exec("""
+        SELECT type, customer_id, payment_type, is_invoiced, notes
+        FROM transactions
+        WHERE id = 1
+    """)
+    assert query.next()
+    transaction_values = []
+    for index in range(5):
+        transaction_values.append(query.value(index))
+    assert tuple(transaction_values) == (
+        "IN",
+        1,
+        "CASH",
+        0,
+        "original",
+    )
+    query.exec("""
+        SELECT commodity_id, unit_count, price_per_unit
+        FROM transaction_items
+        WHERE transaction_id = 1
+        ORDER BY commodity_id
+    """)
+    restored_items = []
+    while query.next():
+        item_values = []
+        for index in range(3):
+            item_values.append(float(query.value(index)))
+        restored_items.append(tuple(item_values))
+    assert restored_items == [(2.0, 2.0, 5.0), (3.0, 3.0, 7.0)]
+    query.exec("SELECT commodity_id, stock FROM inventory ORDER BY commodity_id")
+    restored_stock = []
+    while query.next():
+        restored_stock.append((query.value(0), float(query.value(1))))
+    assert restored_stock == [(2, 50.0), (3, 80.0)]
 
 
 def test_update_transaction_out_items_change_updates_inventory(
