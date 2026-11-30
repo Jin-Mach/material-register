@@ -226,23 +226,14 @@ class TransactionsDaySheetOut:
         middle_column = last_column // 2
         count_label_column = middle_column + 1
         count_value_column = middle_column + 3
-        category_totals: dict[str, tuple[float, str]] = {}
+        category_totals: dict[tuple[str, str], float] = {}
         for transaction in day_data.transactions_list or []:
             for item in transaction.transaction_items or []:
                 category = item.category or TransactionsDaySheetOut._ERROR_TEXT
                 quantity = item.unit_count or 0.0
                 unit = item.commodity_unit or TransactionsDaySheetOut._ERROR_TEXT
-                if category in category_totals:
-                    current_quantity, current_unit = category_totals[category]
-                    category_totals[category] = (
-                        current_quantity + quantity,
-                        current_unit,
-                    )
-                else:
-                    category_totals[category] = (
-                        quantity,
-                        unit,
-                    )
+                key = (category, unit)
+                category_totals[key] = category_totals.get(key, 0.0) + quantity
         cell = sheet.cell(
             row=row,
             column=1,
@@ -300,7 +291,7 @@ class TransactionsDaySheetOut:
                 current_row
             ].height = TransactionsDaySheetOut._DEFAULT_ROW_HEIGHT
         category_row = row
-        for category, (quantity, unit) in category_totals.items():
+        for (category, unit), quantity in category_totals.items():
             cell = sheet.cell(
                 row=category_row,
                 column=count_label_column,
