@@ -60,6 +60,36 @@ def test_total_price_calculation(
     assert model._calculate_total_price() == 20.0
 
 
+def test_total_price_rounding(
+    model: TransactionItemsModelIn,
+) -> None:
+    item = {
+        "category": "Food",
+        "commodity": "Apple",
+        "commodityId": 1,
+        "unitCount": 0.2,
+        "pricePerUnit": 0.3,
+        "commoditySuffix": "kg",
+    }
+    model.add_item(item)
+    model.add_item(item)
+    assert (
+        model.data(
+            model.index(0, ITEM_MODEL_IN_COLUMNS.index("totalPrice")),
+            Qt.ItemDataRole.UserRole,
+        )
+        == 0.1
+    )
+    assert (
+        model.data(
+            model.index(1, ITEM_MODEL_IN_COLUMNS.index("totalPrice")),
+            Qt.ItemDataRole.UserRole,
+        )
+        == 0.1
+    )
+    assert model._calculate_total_price() == 0.2
+
+
 def test_display_total_price(
     model: TransactionItemsModelIn, item: dict[str, str | int | float]
 ) -> None:

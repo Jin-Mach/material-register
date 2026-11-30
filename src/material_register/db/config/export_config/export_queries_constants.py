@@ -11,7 +11,7 @@ SUMMARY_QUERY_IN = """
                 items.price_per_unit,
                                 
                 ROUND(SUM(items.unit_count), 1) AS total_quantity,
-                ROUND(SUM(items.unit_count * items.price_per_unit), 1) AS total_price
+                SUM(ROUND(items.unit_count * items.price_per_unit, 1)) AS total_price
             
             FROM transactions trans
             

@@ -25,9 +25,7 @@ MATERIAL_CATEGORY_CONDITION = "material_category.id = ?"
 MATERIAL_COMMODITY_CONDITION = "material_commodity.id = ?"
 MATERIAL_AMOUNT_CONDITION = "SUM(material_item.unit_count) < ?"
 MATERIAL_UNIT_PRICE_CONDITION = "price_item.price_per_unit = ?"
-MATERIAL_TOTAL_PRICE_CONDITION = (
-    "SUM(material_item.unit_count * material_item.price_per_unit) > ?"
-)
+MATERIAL_TOTAL_PRICE_CONDITION = "ROUND(SUM(ROUND(material_item.unit_count * material_item.price_per_unit, 1)), 1) > ?"
 
 
 def test_create_advanced_filter_without_filters() -> None:

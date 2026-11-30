@@ -237,6 +237,39 @@ def test_get_basic_filter_data(connection: QSqlDatabase, filter_schema) -> None:
     assert row.transaction_type == "IN"
 
 
+def test_basic_filter_rounds_item_totals(
+    connection: QSqlDatabase,
+    filter_schema,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("INSERT INTO commodities (id, unit) VALUES (1, 'kg')")
+    query.exec("""
+        INSERT INTO transactions (id, type, created_at, payment_type, is_invoiced)
+        VALUES
+            (1, 'IN', '2025-01-01 10:00:00', 'CASH', 0),
+            (2, 'OUT', '2025-01-01 11:00:00', NULL, 0)
+    """)
+    query.exec("""
+        INSERT INTO transaction_items (
+            transaction_id, commodity_id, unit_count, price_per_unit
+        ) VALUES
+            (1, 1, 0.2, 0.3),
+            (1, 1, 0.2, 0.3),
+            (2, 1, 0.2, 0.3),
+            (2, 1, 0.2, 0.3)
+    """)
+    transactions_in = TransactionsQueries.get_basic_filter_data(
+        connection, "IN", "2025-01-01 00:00:00", "2025-01-01 23:59:59"
+    )
+    transactions_out = TransactionsQueries.get_basic_filter_data(
+        connection, "OUT", "2025-01-01 00:00:00", "2025-01-01 23:59:59"
+    )
+    assert transactions_in is not None
+    assert transactions_out is not None
+    assert transactions_in[0].total == 0.2
+    assert transactions_out[0].total == 0.4
+
+
 def test_get_basic_filter_data_returns_none_on_query_error(
     connection: QSqlDatabase,
 ) -> None:
@@ -280,6 +313,31 @@ def test_get_total_price(connection: QSqlDatabase, filter_schema) -> None:
     )
     assert isinstance(total, float)
     assert total == 35.0
+
+
+def test_get_total_price_rounds_item_amounts(
+    connection: QSqlDatabase,
+    filter_schema,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("""
+        INSERT INTO transactions (
+            id, type, customer_id, created_at, payment_type, notes
+        ) VALUES (1, 'IN', 1, '2025-01-01 10:00:00', 'CASH', 't1')
+    """)
+    query.exec("""
+        INSERT INTO transaction_items (
+            transaction_id, commodity_id, unit_count, price_per_unit
+        ) VALUES
+            (1, 1, 0.2, 0.3),
+            (1, 1, 0.2, 0.3)
+    """)
+    total = TransactionsQueries.get_total_price(
+        connection,
+        "2025-01-01 00:00:00",
+        "2025-12-31 23:59:59",
+    )
+    assert total == 0.2
 
 
 def test_get_total_price_respects_type_and_date_interval(

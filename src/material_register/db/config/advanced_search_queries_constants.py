@@ -43,7 +43,7 @@ ADVANCED_SEARCH_QUERY_START = """
             SUM(
                 CASE
                     WHEN trans.type = 'IN'
-                        THEN items.unit_count * items.price_per_unit
+                        THEN ROUND(items.unit_count * items.price_per_unit, 1)
                     ELSE items.unit_count
                 END
             ), 1
@@ -77,7 +77,7 @@ ADVANCED_SEARCH_TRANSACTIONS_AMOUNT_QUERY_START = """
             SUM(
                 CASE
                     WHEN trans.type = 'IN'
-                        THEN items.unit_count * items.price_per_unit
+                        THEN ROUND(items.unit_count * items.price_per_unit, 1)
                     ELSE 0
                 END
             ), 1
@@ -111,7 +111,7 @@ ADVANCED_SEARCH_AMOUNT_EXPRESSION = """
         SUM(
             CASE
                 WHEN trans.type = 'IN'
-                    THEN items.unit_count * items.price_per_unit
+                    THEN ROUND(items.unit_count * items.price_per_unit, 1)
                 ELSE items.unit_count
             END
         ), 1)
@@ -181,7 +181,7 @@ MATERIAL_FILTER_GROUP_BY = """
 MATERIAL_FILTER_AMOUNT = "SUM(material_item.unit_count) {operator} ?"
 
 MATERIAL_FILTER_TOTAL_PRICE = """
-    SUM(material_item.unit_count * material_item.price_per_unit) {operator} ?
+    ROUND(SUM(ROUND(material_item.unit_count * material_item.price_per_unit, 1)), 1) {operator} ?
 """
 
 MATERIAL_FILTER_PRICE_PER_UNIT = """

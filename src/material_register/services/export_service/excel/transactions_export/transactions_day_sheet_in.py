@@ -18,6 +18,7 @@ from material_register.ui.config.ui_constants import PAYMENT_CASH, PAYMENT_TRANS
 from material_register.utils.formatting_utils import (
     format_date_to_locale,
     format_time_to_locale,
+    round_financial_amount,
 )
 
 
@@ -483,7 +484,9 @@ class TransactionsDaySheetIn:
         total_price = 0
         for item in transaction.transaction_items:
             if item.unit_count is not None and item.price_per_unit is not None:
-                total_price += item.unit_count * item.price_per_unit
+                total_price += round_financial_amount(
+                    item.unit_count * item.price_per_unit
+                )
         transaction_total_cell.value = total_price
         transaction_total_cell.number_format = (
             f'#,##0.0 "{currency_suffix}";[Red]#,##0.0 "{currency_suffix}"'
@@ -596,7 +599,7 @@ class TransactionsDaySheetIn:
         TransactionsDaySheetIn._cell_font(cell)
         total_price = None
         if item.unit_count is not None and item.price_per_unit is not None:
-            total_price = item.unit_count * item.price_per_unit
+            total_price = round_financial_amount(item.unit_count * item.price_per_unit)
         cell = sheet.cell(row=row, column=start_column + 4, value=total_price)
         cell.number_format = money_cell_format
         TransactionsDaySheetIn._cell_alignment(cell, horizontal="right")

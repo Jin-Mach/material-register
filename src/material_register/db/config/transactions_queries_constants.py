@@ -21,7 +21,7 @@ TRANSACTIONS_QUERY_IN = """
                         ELSE TRIM(cust.first_name || ' ' || cust.last_name)
                     END AS customer_name,
                 
-                    ROUND(SUM(items.unit_count * items.price_per_unit), 1) AS total
+                    SUM(ROUND(items.unit_count * items.price_per_unit, 1)) AS total
                 
                 FROM transactions trans
                 
@@ -106,7 +106,7 @@ TRANSACTIONS_BASIC_FILTER_QUERY = """
                         SUM(
                             CASE
                                 WHEN trans.type = 'IN'
-                                    THEN items.unit_count * items.price_per_unit
+                                    THEN ROUND(items.unit_count * items.price_per_unit, 1)
                                 ELSE items.unit_count
                             END
                         ), 1) AS total,
@@ -151,7 +151,9 @@ SELECTED_TRANSACTION_DATA = """
 
 TRANSACTION_TOTAL_PRICE = """
             SELECT
-                SUM(transaction_items.unit_count * transaction_items.price_per_unit) AS total_price
+                SUM(ROUND(
+                    transaction_items.unit_count * transaction_items.price_per_unit, 1
+                )) AS total_price
             
             FROM transactions
             

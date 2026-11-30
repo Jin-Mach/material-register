@@ -36,6 +36,7 @@ from material_register.services.export_service.pdf.documents.documents_helper im
 from material_register.utils.formatting_utils import (
     format_current_datetime_to_locale,
     format_number_to_locale,
+    round_financial_amount,
 )
 
 
@@ -137,7 +138,9 @@ class TransactionDocumentIn:
             ]
         ]
         for item in items_data:
-            current_price = float(round(item.unit_count * item.price_per_unit, 1))
+            current_price = round_financial_amount(
+                item.unit_count * item.price_per_unit
+            )
             total_price += current_price
             data.append(
                 [

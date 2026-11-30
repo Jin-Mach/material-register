@@ -5,6 +5,10 @@ DATE_FORMAT = "yyyy-MM-dd HH:mm:ss"
 _locale = QLocale()
 
 
+def round_financial_amount(amount: float) -> float:
+    return round(amount, 1)
+
+
 def format_number_to_locale(number: float) -> str:
     return _locale.toString(float(number), "f", 1)
 

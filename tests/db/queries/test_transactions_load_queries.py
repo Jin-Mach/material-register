@@ -94,6 +94,32 @@ def test_load_transaction_in(connection: QSqlDatabase, schema) -> None:
     assert results[0].total == 200, f"Expected 200, got {results[0].total}"
 
 
+def test_load_transaction_in_rounds_item_amounts(
+    connection: QSqlDatabase,
+    schema,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("INSERT INTO commodities VALUES (1, 'kg')")
+    query.prepare("""
+        INSERT INTO transactions (
+            id, type, customer_id, created_at, payment_type, is_invoiced
+        )
+        VALUES (1, 'IN', NULL, ?, 'CASH', 0)
+    """)
+    query.addBindValue(get_timestamp())
+    query.exec()
+    query.exec("""
+        INSERT INTO transaction_items VALUES
+            (1, 1, 1, 0.2, 0.3),
+            (2, 1, 1, 0.2, 0.3)
+    """)
+    ok, error, results = TransactionsLoadQueries.load_transaction_in(connection)
+    assert ok is True
+    assert error == ""
+    assert len(results) == 1
+    assert results[0].total == 0.2
+
+
 def test_load_transaction_in_returns_empty_results_on_success(
     connection: QSqlDatabase, schema
 ) -> None:

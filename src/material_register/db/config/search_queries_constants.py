@@ -21,7 +21,7 @@ SEARCH_QUERY_START = """
                         SUM(
                             CASE
                                 WHEN trans.type = 'IN'
-                                    THEN items.unit_count * items.price_per_unit
+                                    THEN ROUND(items.unit_count * items.price_per_unit, 1)
                                 ELSE items.unit_count
                             END
                         ), 1) AS total,
@@ -50,7 +50,7 @@ SEARCH_TRANSACTIONS_AMOUNT_QUERY_START = """
                 SUM(
                     CASE
                         WHEN trans.type = 'IN'
-                            THEN items.unit_count * items.price_per_unit
+                            THEN ROUND(items.unit_count * items.price_per_unit, 1)
                         ELSE 0
                     END
                 ), 1) AS transactions_amount

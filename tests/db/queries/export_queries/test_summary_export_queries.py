@@ -130,3 +130,36 @@ def test_load_export_data_out(connection: QSqlDatabase, schema) -> None:
     assert results[0].commodity_name == "Fe 12345"
     assert results[0].commodity_unit == "kg"
     assert results[0].total_quantity == 50
+
+
+def test_load_export_data_in_totals(
+    connection: QSqlDatabase,
+    schema,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("INSERT INTO categories VALUES (1, 'Fe')")
+    query.exec("INSERT INTO commodities VALUES (1, 'Fe 12345', 1, 'kg')")
+    query.exec("""
+        INSERT INTO transactions VALUES
+        (1, 'IN', NULL, '2026-07-25 08:00:00', 'CASH', NULL, 0),
+        (2, 'IN', NULL, '2026-07-25 09:00:00', 'TRANSFER', NULL, 0)
+    """)
+    query.exec("""
+        INSERT INTO transaction_items VALUES
+        (1, 1, 1, 0.2, 0.3),
+        (2, 1, 1, 0.2, 0.3),
+        (3, 2, 1, 0.2, 0.3),
+        (4, 2, 1, 0.2, 0.3)
+    """)
+    ok, error, results = SummaryExportQueries.load_export_data_in(
+        connection, "2026-07-25 08:00:00", "2026-07-25 09:00:00"
+    )
+    assert ok is True
+    assert error == ""
+    payment_totals = []
+    quantities = []
+    for result in results:
+        payment_totals.append((result.payment_type, result.total_price))
+        quantities.append(result.total_quantity)
+    assert payment_totals == [("CASH", 0.2), ("TRANSFER", 0.2)]
+    assert quantities == [0.4, 0.4]

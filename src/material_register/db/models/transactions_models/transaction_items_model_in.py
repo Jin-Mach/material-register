@@ -9,7 +9,10 @@ from material_register.db.config.model_constants import (
     ITEM_MODEL_IN_LIST_COLUMNS,
 )
 from material_register.domain.transaction_item_dataclass import TransactionItem
-from material_register.utils.formatting_utils import format_number_to_locale
+from material_register.utils.formatting_utils import (
+    format_number_to_locale,
+    round_financial_amount,
+)
 
 
 class TransactionItemsModelIn(QStandardItemModel):
@@ -123,8 +126,10 @@ class TransactionItemsModelIn(QStandardItemModel):
         total_count = 0.0
         for row in range(self.rowCount()):
             item_data = self.item(row, 0).data(Qt.ItemDataRole.UserRole)
-            total_count += item_data["unitCount"] * item_data["pricePerUnit"]
-        return round(total_count, 1)
+            total_count += round_financial_amount(
+                item_data["unitCount"] * item_data["pricePerUnit"]
+            )
+        return total_count
 
     def _setup_model(self) -> None:
         self.setColumnCount(len(ITEM_MODEL_IN_COLUMNS))
@@ -138,7 +143,7 @@ class TransactionItemsModelIn(QStandardItemModel):
 
     @staticmethod
     def _calculate_total_count(unit: float, price_per_unit: float) -> float:
-        return round(unit * price_per_unit, 2)
+        return round_financial_amount(unit * price_per_unit)
 
     @staticmethod
     def get_columns_map() -> dict[str, int]:

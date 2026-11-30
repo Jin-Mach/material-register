@@ -158,6 +158,38 @@ def test_load_transactions(
     assert transaction_out.is_invoiced is True
 
 
+def test_financial_advanced_search_totals(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("DELETE FROM transaction_items WHERE transaction_id = 1")
+    query.exec("""
+        INSERT INTO transaction_items (
+            id, transaction_id, commodity_id, unit_count, price_per_unit
+        )
+        VALUES
+            (4, 1, 1, 0.2, 0.3),
+            (5, 1, 1, 0.2, 0.3)
+    """)
+    success, results = AdvancedSearchQueries.load_transactions(connection, "", "", [])
+    assert success is True
+    transaction_in = None
+    transaction_out = None
+    for transaction in results:
+        if transaction.transaction_id == 1:
+            transaction_in = transaction
+        elif transaction.transaction_id == 2:
+            transaction_out = transaction
+    assert transaction_in.total == 0.2
+    assert transaction_out.total == 10.0
+    success, total_amount = AdvancedSearchQueries.get_total_amount(
+        connection, "", "", []
+    )
+    assert success is True
+    assert total_amount == 150.2
+
+
 def test_load_transactions_where_filter(
     connection: QSqlDatabase,
     sample_data,
@@ -533,6 +565,52 @@ def test_load_transactions_with_material_amount_and_total_price_filters(
     for transaction in results:
         transaction_ids.append(transaction.transaction_id)
     assert transaction_ids == [1]
+
+
+@pytest.mark.parametrize(
+    "total_price_value, expected_ids",
+    [
+        (0.15, [1]),
+        (0.3, []),
+    ],
+)
+def test_material_total_price_filter(
+    connection: QSqlDatabase,
+    sample_data,
+    total_price_value: float,
+    expected_ids: list[int],
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("DELETE FROM transaction_items")
+    query.exec("""
+        INSERT INTO transaction_items (
+            id, transaction_id, commodity_id, unit_count, price_per_unit
+        )
+        VALUES
+            (4, 1, 1, 0.3, 0.3),
+            (5, 1, 1, 0.7, 0.3)
+    """)
+    material_filters = MaterialFiltersDataclass(
+        operator="AND",
+        filters=[
+            MaterialSearchDataclass(
+                commodity_id=1,
+                total_price_operator=">",
+                total_price_value=total_price_value,
+            )
+        ],
+    )
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        [], material_filters
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    transaction_ids = []
+    for result in results:
+        transaction_ids.append(result.transaction_id)
+    assert transaction_ids == expected_ids
 
 
 def test_load_transactions_with_material_price_per_unit_filter(

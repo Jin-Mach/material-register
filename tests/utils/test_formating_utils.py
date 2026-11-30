@@ -11,7 +11,32 @@ from material_register.utils.formatting_utils import (
     format_sql_date_to_locale,
     format_time_to_locale,
     format_utc_date_to_locale,
+    round_financial_amount,
 )
+
+
+@pytest.mark.parametrize(
+    "amount, expected",
+    [
+        (1234.56, 1234.6),
+        (1.24, 1.2),
+        (1.25, 1.2),
+        (1.35, 1.4),
+        (1.26, 1.3),
+        (-1.24, -1.2),
+        (-1.25, -1.2),
+        (-1.35, -1.4),
+        (-1.26, -1.3),
+        (2.25, 2.2),
+        (2.35, 2.4),
+        (0.0, 0.0),
+        (-0.0, 0.0),
+    ],
+)
+def test_financial_amount(amount: float, expected: float) -> None:
+    result = round_financial_amount(amount)
+    assert result == expected
+    assert isinstance(result, float)
 
 
 @pytest.mark.parametrize("number", [1234.5, 0.0, -42.7])

@@ -102,6 +102,39 @@ def test_load_transactions(connection: QSqlDatabase, schema) -> None:
     assert transaction_out.is_invoiced is True
 
 
+def test_financial_search_totals(
+    connection: QSqlDatabase,
+    schema: None,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("INSERT INTO commodities VALUES (1, 'Steel', 'kg', 1)")
+    query.exec("""
+        INSERT INTO transactions
+            (id, type, customer_id, created_at, payment_type, is_invoiced)
+        VALUES
+            (1, 'IN', NULL, '2026-01-01 10:00:00', 'CASH', 0),
+            (2, 'OUT', NULL, '2026-01-01 11:00:00', NULL, 0)
+    """)
+    query.exec("""
+        INSERT INTO transaction_items
+            (id, transaction_id, commodity_id, unit_count, price_per_unit)
+        VALUES
+            (1, 1, 1, 0.2, 0.3),
+            (2, 1, 1, 0.2, 0.3),
+            (3, 2, 1, 0.2, 0.3),
+            (4, 2, 1, 0.2, 0.3)
+    """)
+    success, results = SearchQueries.load_transactions(connection, "", [])
+    assert success is True
+    transaction_totals = []
+    for result in results:
+        transaction_totals.append((result.transaction_type, result.total))
+    assert transaction_totals == [("OUT", 0.4), ("IN", 0.2)]
+    success, total_amount = SearchQueries.get_total_amount(connection, "", [])
+    assert success is True
+    assert total_amount == 0.2
+
+
 def test_load_transactions_includes_older_transactions(
     connection: QSqlDatabase, schema
 ) -> None:
