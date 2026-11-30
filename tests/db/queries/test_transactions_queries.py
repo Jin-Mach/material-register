@@ -280,3 +280,51 @@ def test_get_total_price(connection: QSqlDatabase, filter_schema) -> None:
     )
     assert isinstance(total, float)
     assert total == 35.0
+
+
+def test_get_total_price_respects_type_and_date_interval(
+    connection: QSqlDatabase,
+    filter_schema,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("""
+        INSERT INTO transactions (
+            id, type, customer_id, created_at, payment_type,
+            is_invoiced, notes
+        ) VALUES
+        (1, 'IN', 1, '2025-01-01 00:00:00', 'CASH', 0, 'at start'),
+        (2, 'IN', 2, '2025-01-31 23:59:59', 'TRANSFER', 1, 'at end'),
+        (3, 'OUT', 1, '2025-01-15 12:00:00', NULL, 0, 'out'),
+        (4, 'IN', 1, '2024-12-31 23:59:59', 'CASH', 0, 'before'),
+        (5, 'IN', 2, '2025-02-01 00:00:00', 'TRANSFER', 1, 'after')
+    """)
+    query.exec("""
+        INSERT INTO transaction_items (
+            transaction_id, commodity_id,
+            unit_count, price_per_unit
+        ) VALUES
+        (1, 1, 2, 10),
+        (2, 1, 3, 5),
+        (3, 1, 100, 50),
+        (4, 1, 30, 1),
+        (5, 1, 40, 1)
+    """)
+    total = TransactionsQueries.get_total_price(
+        connection,
+        "2025-01-01 00:00:00",
+        "2025-01-31 23:59:59",
+    )
+    assert isinstance(total, float)
+    assert total == 35.0
+
+
+def test_get_total_price_empty_result_returns_zero(
+    connection: QSqlDatabase,
+    filter_schema,
+) -> None:
+    total = TransactionsQueries.get_total_price(
+        connection,
+        "2025-01-01 00:00:00",
+        "2025-01-31 23:59:59",
+    )
+    assert total == 0.0
