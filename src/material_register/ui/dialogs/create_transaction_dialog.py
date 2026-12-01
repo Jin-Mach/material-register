@@ -24,6 +24,8 @@ from material_register.ui.config.ui_constants import (
     PAYMENT_VALUES,
     TRANSFER_IN,
     TRANSFER_OUT,
+    UI_MARGINS_5,
+    UI_SPACING,
 )
 from material_register.ui.customers.customers_widgets.customers_completer import (
     CustomersCompleter,
@@ -59,7 +61,11 @@ class CreateTransactionDialog(QDialog):
 
     def _create_ui(self) -> QVBoxLayout:
         main_layout = QVBoxLayout()
+        main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         type_layout = QHBoxLayout()
+        type_layout.setSpacing(UI_SPACING)
+        type_layout.setContentsMargins(*UI_MARGINS_5)
         type_form_layout = QFormLayout()
         self.payment_type_label = QLabel()
         self.payment_type_label.setObjectName("paymentTypeLabel")

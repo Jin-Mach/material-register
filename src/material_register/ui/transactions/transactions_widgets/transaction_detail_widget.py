@@ -31,6 +31,7 @@ from material_register.ui.config.ui_constants import (
     PAYMENT_TRANSFER,
     TRANSFER_IN,
     TRANSFER_OUT,
+    UI_MARGINS_5,
     UI_SPACING,
 )
 from material_register.ui.setup.ui_texts import UiTexts
@@ -99,7 +100,7 @@ class TransactionDetailWidget(QWidget):
         info_tab = QWidget()
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         payment_layout = QHBoxLayout()
         payment_layout.setContentsMargins(0, 0, 0, 0)
         self.payment_info = QLabel()
@@ -129,6 +130,7 @@ class TransactionDetailWidget(QWidget):
         self.customer_group_box.setFixedWidth(400)
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         form_layout = QFormLayout()
         form_layout.setFormAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
@@ -154,6 +156,7 @@ class TransactionDetailWidget(QWidget):
         self.notes_group_box.setObjectName("notesGroupBox")
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         self.notes_label = QLabel()
         self.notes_label.setObjectName("notesLabel")
         self.notes_label.setAlignment(
@@ -168,7 +171,7 @@ class TransactionDetailWidget(QWidget):
         items_tab = QWidget()
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         self.detail_view = TransactionDetailView(self)
         main_layout.addWidget(self.detail_view)
         items_tab.setLayout(main_layout)

@@ -24,6 +24,7 @@ from material_register.ui.config.ui_constants import (
     PAYMENT_TRANSFER,
     TRANSACTION_INFO_WIDGET_NOTES_LENGTH,
     TRANSFER_OUT,
+    UI_MARGINS_5,
     UI_SPACING,
 )
 from material_register.ui.helpers.notes_length_handler import check_notes_length
@@ -55,8 +56,11 @@ class TransactionInfoWidget(QWidget):
     def _create_ui(self) -> QVBoxLayout:
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         payment_layout = self._create_payment_section()
         customer_notes_layout = QHBoxLayout()
+        customer_notes_layout.setSpacing(UI_SPACING)
+        customer_notes_layout.setContentsMargins(*UI_MARGINS_5)
         customer_group_box = self._create_customer_section()
         notes_group_box = self._create_notes_section()
         customer_notes_layout.addWidget(customer_group_box)
@@ -102,6 +106,7 @@ class TransactionInfoWidget(QWidget):
 
     def _create_payment_section(self) -> QHBoxLayout:
         payment_layout = QHBoxLayout()
+        payment_layout.setSpacing(UI_SPACING)
         payment_layout.setContentsMargins(0, 0, 0, 0)
         self.payment_info = QLabel()
         self.payment_info.setObjectName("paymentInfo")
@@ -121,6 +126,7 @@ class TransactionInfoWidget(QWidget):
         self.customer_group_box.setMinimumWidth(300)
         customer_layout = QVBoxLayout()
         customer_layout.setSpacing(UI_SPACING)
+        customer_layout.setContentsMargins(*UI_MARGINS_5)
         customer_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
         customer_form_layout = QFormLayout()
         customer_form_layout.setFormAlignment(
@@ -140,6 +146,8 @@ class TransactionInfoWidget(QWidget):
         self.address = QLabel()
         self.address.setObjectName("address")
         button_layout = QHBoxLayout()
+        button_layout.setSpacing(UI_SPACING)
+        button_layout.setContentsMargins(*UI_MARGINS_5)
         self.update_transaction_info_button = QPushButton()
         self.update_transaction_info_button.setObjectName("updateTransactionInfoButton")
         self.update_transaction_info_button.setAutoDefault(False)
@@ -158,8 +166,12 @@ class TransactionInfoWidget(QWidget):
         self.notes_group_box.setObjectName("notesGroupBox")
         self.notes_group_box.setMinimumWidth(200)
         notes_layout = QVBoxLayout()
+        notes_layout.setSpacing(UI_SPACING)
+        notes_layout.setContentsMargins(*UI_MARGINS_5)
         self.notes_edit = QTextEdit()
         count_layout = QHBoxLayout()
+        count_layout.setSpacing(UI_SPACING)
+        count_layout.setContentsMargins(*UI_MARGINS_5)
         self.notes_count_label = QLabel()
         self.notes_count_label.setObjectName("notesCountLabel")
         count_layout.addWidget(self.notes_count_label)

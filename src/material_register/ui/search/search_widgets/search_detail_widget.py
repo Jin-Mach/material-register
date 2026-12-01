@@ -31,6 +31,7 @@ from material_register.ui.config.ui_constants import (
     PAYMENT_TRANSFER,
     TRANSFER_IN,
     TRANSFER_OUT,
+    UI_MARGINS_5,
     UI_SPACING,
 )
 from material_register.ui.search.search_widgets.search_detail_view import (
@@ -54,7 +55,7 @@ class SearchDetailWidget(QWidget):
     def _create_ui(self) -> QVBoxLayout:
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         self.tab_widget = QTabWidget()
         self.info_tab = self._create_info_tab()
         self.items_tab = self._create_items_tab()
@@ -99,7 +100,7 @@ class SearchDetailWidget(QWidget):
         info_tab = QWidget()
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
-        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         payment_layout = QHBoxLayout()
         payment_layout.setContentsMargins(0, 0, 0, 0)
         self.payment_info = QLabel()
@@ -129,6 +130,7 @@ class SearchDetailWidget(QWidget):
         self.customer_group_box.setFixedWidth(400)
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         form_layout = QFormLayout()
         form_layout.setFormAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
@@ -154,6 +156,7 @@ class SearchDetailWidget(QWidget):
         self.notes_group_box.setObjectName("notesGroupBox")
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         self.notes_label = QLabel()
         self.notes_label.setObjectName("notesLabel")
         self.notes_label.setAlignment(

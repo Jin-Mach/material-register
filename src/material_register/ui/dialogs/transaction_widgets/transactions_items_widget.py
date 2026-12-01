@@ -25,6 +25,7 @@ from material_register.ui.config.ui_constants import (
     LOGGER_UI,
     TRANSFER_IN,
     TRANSFER_OUT,
+    UI_MARGINS_5,
     UI_SPACING,
 )
 from material_register.ui.dialogs.message_boxes import MessageBoxes
@@ -58,10 +59,13 @@ class TransactionsItemsWidget(QWidget):
     def _create_ui(self) -> QVBoxLayout:
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
+        main_layout.setContentsMargins(*UI_MARGINS_5)
         self.transactions_items_view = TransactionView(self)
         self.transactions_items_view.setObjectName("transactionsItemsView")
         group_box = QGroupBox()
         info_layout = QHBoxLayout()
+        info_layout.setSpacing(UI_SPACING)
+        info_layout.setContentsMargins(*UI_MARGINS_5)
         self.total_count_label = QLabel()
         self.total_count_label.setObjectName("totalCountLabel")
         self.total_count_value_label = QLabel()
@@ -72,6 +76,7 @@ class TransactionsItemsWidget(QWidget):
         self.total_price_value_label.setObjectName("totalPriceValueLabel")
         buttons_layout = QHBoxLayout()
         buttons_layout.setSpacing(UI_SPACING)
+        buttons_layout.setContentsMargins(*UI_MARGINS_5)
         self.add_item_button = QPushButton()
         self.add_item_button.setObjectName("addItemButton")
         self.update_item_button = QPushButton()
