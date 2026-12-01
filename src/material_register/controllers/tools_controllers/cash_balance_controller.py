@@ -40,12 +40,15 @@ class CashBalanceController:
                 spinbox.setValue(cash.get(key, 0))
 
     @staticmethod
-    def load_transactions_value(transactions_spinbox: QDoubleSpinBox) -> None:
+    def load_transactions_value(transactions_spinbox: QDoubleSpinBox) -> bool:
         from_date, to_date = get_filter_range("today")
-        transactions_value = TransactionsQueries.get_total_price(
+        ok, transactions_value = TransactionsQueries.get_total_price(
             DbInit.db_connection, from_date, to_date
         )
+        if not ok:
+            return False
         transactions_spinbox.setValue(transactions_value)
+        return True
 
     @staticmethod
     def update_cash_balance_values(values: list[str]) -> None:

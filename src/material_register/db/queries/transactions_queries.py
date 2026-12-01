@@ -117,16 +117,16 @@ class TransactionsQueries:
     @staticmethod
     def get_total_price(
         db_connection: QSqlDatabase, from_date: str, end_date: str
-    ) -> float:
+    ) -> tuple[bool, float]:
         query = QSqlQuery(db_connection)
         query.prepare(TRANSACTION_TOTAL_PRICE)
         query.addBindValue(from_date)
         query.addBindValue(end_date)
         if not query.exec():
-            return 0.0
+            return False, 0.0
         if not query.next():
-            return 0.0
+            return True, 0.0
         total = query.value(0)
         if not total:
-            return 0.0
-        return float(total)
+            return True, 0.0
+        return True, float(total)

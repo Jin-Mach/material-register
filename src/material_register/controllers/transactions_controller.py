@@ -514,9 +514,16 @@ class TransactionsController:
     def update_total_price(self) -> None:
         key = self.transactions_widget.transactions_actions_widget.get_filter_key()
         from_date, to_date = get_filter_range(key)
-        total = TransactionsQueries.get_total_price(
+        ok, total = TransactionsQueries.get_total_price(
             self._db_connection, from_date, to_date
         )
+        if not ok:
+            TransactionsController._handle_db_error(
+                "Failed to set total price",
+                f"{self.__class__.__name__}.update_total_price",
+                self.transactions_widget,
+            )
+            return
         self.transactions_widget.set_price_text(total)
 
     def _update_counts(self) -> None:
@@ -596,8 +603,8 @@ class TransactionsController:
             AppContext.MAIN_WINDOW.right_toolbar_widget.cash_balance_widget
         )
         transactions_spinbox = cash_balance_widget.transaction_cash_spinbox
-        CashBalanceController.load_transactions_value(transactions_spinbox)
-        cash_balance_widget.update_totals()
+        if CashBalanceController.load_transactions_value(transactions_spinbox):
+            cash_balance_widget.update_totals()
 
     @staticmethod
     def _is_dialog_data_valid(

@@ -248,10 +248,10 @@ class CashBalanceWidget(QWidget):
         cash_map = self.values_spinboxes.copy()
         cash_map[self.others_label.objectName()] = self.others_spinbox
         self.cash_balance_controller.load_cash_values(cash_map)
-        self.cash_balance_controller.load_transactions_value(
+        if self.cash_balance_controller.load_transactions_value(
             self.transaction_cash_spinbox
-        )
-        self.update_totals()
+        ):
+            self.update_totals()
 
     def update_totals(self) -> None:
         balance = CashBalanceWidget._calculate_balance(

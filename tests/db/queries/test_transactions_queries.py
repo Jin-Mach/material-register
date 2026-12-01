@@ -311,8 +311,7 @@ def test_get_total_price(connection: QSqlDatabase, filter_schema) -> None:
         "2025-01-01 00:00:00",
         "2025-12-31 23:59:59",
     )
-    assert isinstance(total, float)
-    assert total == 35.0
+    assert total == (True, 35.0)
 
 
 def test_get_total_price_rounds_item_amounts(
@@ -337,7 +336,7 @@ def test_get_total_price_rounds_item_amounts(
         "2025-01-01 00:00:00",
         "2025-12-31 23:59:59",
     )
-    assert total == 0.2
+    assert total == (True, 0.2)
 
 
 def test_get_total_price_respects_type_and_date_interval(
@@ -372,8 +371,7 @@ def test_get_total_price_respects_type_and_date_interval(
         "2025-01-01 00:00:00",
         "2025-01-31 23:59:59",
     )
-    assert isinstance(total, float)
-    assert total == 35.0
+    assert total == (True, 35.0)
 
 
 def test_get_total_price_empty_result_returns_zero(
@@ -385,4 +383,4 @@ def test_get_total_price_empty_result_returns_zero(
         "2025-01-01 00:00:00",
         "2025-01-31 23:59:59",
     )
-    assert total == 0.0
+    assert total == (True, 0.0)
