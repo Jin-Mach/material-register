@@ -384,3 +384,41 @@ def test_get_total_price_empty_result_returns_zero(
         "2025-01-31 23:59:59",
     )
     assert total == (True, 0.0)
+
+
+@pytest.mark.parametrize(
+    ("cash_only", "expected_total"),
+    [
+        (False, 35.0),
+        (True, 20.0),
+    ],
+)
+def test_get_total_price_cash_only(
+    connection: QSqlDatabase,
+    filter_schema,
+    cash_only: bool,
+    expected_total: float,
+) -> None:
+    query = QSqlQuery(connection)
+    query.exec("""
+        INSERT INTO transactions (
+            id, type, customer_id, created_at, payment_type
+        ) VALUES
+            (1, 'IN', 1, '2025-01-01 10:00:00', 'CASH'),
+            (2, 'IN', 2, '2025-01-02 10:00:00', 'TRANSFER')
+    """)
+    query.exec("""
+        INSERT INTO transaction_items (
+            transaction_id, commodity_id,
+            unit_count, price_per_unit
+        ) VALUES
+            (1, 1, 2, 10),
+            (2, 1, 3, 5)
+    """)
+    total = TransactionsQueries.get_total_price(
+        connection,
+        "2025-01-01 00:00:00",
+        "2025-12-31 23:59:59",
+        cash_only=cash_only,
+    )
+    assert total == (True, expected_total)

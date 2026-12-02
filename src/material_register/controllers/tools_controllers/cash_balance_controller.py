@@ -43,7 +43,7 @@ class CashBalanceController:
     def load_transactions_value(transactions_spinbox: QDoubleSpinBox) -> bool:
         from_date, to_date = get_filter_range("today")
         ok, transactions_value = TransactionsQueries.get_total_price(
-            DbInit.db_connection, from_date, to_date
+            DbInit.db_connection, from_date, to_date, cash_only=True
         )
         if not ok:
             return False

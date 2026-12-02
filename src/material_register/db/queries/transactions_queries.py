@@ -3,6 +3,7 @@ from PySide6.QtSql import QSqlDatabase, QSqlQuery
 from material_register.db.config.transactions_queries_constants import (
     TRANSACTION_TOTAL_PRICE,
     TRANSACTIONS_BASIC_FILTER_QUERY,
+    TRANSACTIONS_CASH_BALANCE_TOTAL_PRICE,
 )
 from material_register.domain.transaction_dataclass import Transaction
 
@@ -116,10 +117,16 @@ class TransactionsQueries:
 
     @staticmethod
     def get_total_price(
-        db_connection: QSqlDatabase, from_date: str, end_date: str
+        db_connection: QSqlDatabase,
+        from_date: str,
+        end_date: str,
+        cash_only: bool = False,
     ) -> tuple[bool, float]:
         query = QSqlQuery(db_connection)
-        query.prepare(TRANSACTION_TOTAL_PRICE)
+        final_query = TRANSACTION_TOTAL_PRICE
+        if cash_only:
+            final_query = TRANSACTIONS_CASH_BALANCE_TOTAL_PRICE
+        query.prepare(final_query)
         query.addBindValue(from_date)
         query.addBindValue(end_date)
         if not query.exec():

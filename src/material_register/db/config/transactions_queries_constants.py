@@ -163,3 +163,19 @@ TRANSACTION_TOTAL_PRICE = """
             WHERE transactions.type = 'IN'
               AND transactions.created_at BETWEEN ? AND ?
 """
+
+TRANSACTIONS_CASH_BALANCE_TOTAL_PRICE = """
+            SELECT
+                SUM(ROUND(
+                    transaction_items.unit_count * transaction_items.price_per_unit, 1
+                )) AS total_price
+            
+            FROM transactions
+            
+            JOIN transaction_items
+                ON transaction_items.transaction_id = transactions.id
+            
+            WHERE transactions.type = 'IN'
+              AND transactions.created_at BETWEEN ? AND ?
+              AND transactions.payment_type = 'CASH'
+"""
