@@ -67,8 +67,8 @@ def test_get_inventory_history_data(connection: QSqlDatabase, schema) -> None:
     )
     assert success is True
     assert data == [
-        ["2025-01-01", 7],
         ["2025-01-02", 3],
+        ["2025-01-01", 7],
     ]
 
 
@@ -218,6 +218,6 @@ def test_get_inventory_history_data_groups_by_local_date(
     )
     assert success is True
     assert data == [
-        [(local_midnight - timedelta(days=1)).strftime("%Y-%m-%d"), 5],
         [local_midnight.strftime("%Y-%m-%d"), 3],
+        [(local_midnight - timedelta(days=1)).strftime("%Y-%m-%d"), 5],
     ]
