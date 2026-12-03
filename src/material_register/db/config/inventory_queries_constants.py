@@ -40,7 +40,7 @@ INVENTORY_HISTORY_DAILY_QUERY = """
         AND transactions.created_at BETWEEN ? AND ?
 
     GROUP BY DATE(transactions.created_at, 'localtime')
-    ORDER BY DATE(transactions.created_at, 'localtime')
+    ORDER BY DATE(transactions.created_at, 'localtime') DESC
 """
 
 INVENTORY_HISTORY_TOTAL_QUERY = """
