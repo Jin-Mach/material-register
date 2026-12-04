@@ -83,7 +83,7 @@ class InventoryView(QTableView):
         )
 
     def _setup_headers_texts(self, model: InventoryModel) -> None:
-        if HeadersTexts.set_headers_text(self, model):
+        if HeadersTexts.set_inventory_headers_text(self, model):
             return
         ErrorHandler.handle_error(
             f"Headers text load failed: {self.__class__.__name__}",
