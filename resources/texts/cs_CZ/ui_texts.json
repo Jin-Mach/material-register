@@ -99,7 +99,11 @@
   },
   "CustomersView": {
     "updateCustomerActionText": "Upravit záznam",
-    "activeCustomerActionText": "Aktivovat/Deaktivovat zákazníka"
+    "activeCustomerActionText": "Aktivovat/Deaktivovat zákazníka",
+    "transactionsHistoryMenuText": "Historie transakcí",
+    "allTransactionsActionText": "Všechny transakce",
+    "inTransactionsActionText": "Pouze výkup",
+    "outTransactionsActionText": "Pouze vývoz"
   },
   "InventoryWidget": {
     "countLabelText": "Zobrazeno:"

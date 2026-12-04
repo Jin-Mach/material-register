@@ -91,6 +91,10 @@ DEFAULT_TEXTS = {
     "CustomersView": {
         "updateCustomerActionText": "Edit record",
         "activeCustomerActionText": "Activate/Deactivate customer",
+        "transactionsHistoryMenuText": "Transaction history",
+        "allTransactionsActionText": "All transactions",
+        "inTransactionsActionText": "Purchases only",
+        "outTransactionsActionText": "Sales only",
     },
     "InventoryWidget": {"countLabelText": "Displayed:"},
     "InventoryActionsWidget": {"searchLineEditPlaceholderText": "Enter search text..."},

@@ -7,6 +7,7 @@ from material_register.db.config.advanced_search_queries_constants import (
     ADVANCED_SEARCH_AMOUNT_EXPRESSION,
     ADVANCED_SEARCH_COLUMNS,
     HAVING_CLAUSE,
+    WHERE_CLAUSE,
 )
 from material_register.db.queries.advanced_search_queries import (
     AdvancedSearchQueries,
@@ -666,3 +667,96 @@ def test_load_transactions_with_material_category_and_commodity_filters(
     for transaction in results:
         transaction_ids.append(transaction.transaction_id)
     assert transaction_ids == [3, 2, 1]
+
+
+def test_load_transactions_with_customer_filter(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    filters = [
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["customer_id"],
+            query="= ?",
+            value=1,
+        )
+    ]
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        filters,
+        _empty_material_filters(),
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    assert len(results) == 2
+    transaction_ids = []
+    for transaction in results:
+        transaction_ids.append(transaction.transaction_id)
+    assert transaction_ids == [2, 1]
+
+
+def test_load_transactions_with_customer_and_in_filter(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    filters = [
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["customer_id"],
+            query="= ?",
+            value=1,
+        ),
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["transaction_type"],
+            query="= ?",
+            value="IN",
+        ),
+    ]
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        filters,
+        _empty_material_filters(),
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    assert len(results) == 1
+    transaction_ids = []
+    for transaction in results:
+        transaction_ids.append(transaction.transaction_id)
+    assert transaction_ids == [1]
+
+
+def test_load_transactions_with_customer_and_out_filter(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    filters = [
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["customer_id"],
+            query="= ?",
+            value=1,
+        ),
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["transaction_type"],
+            query="= ?",
+            value="OUT",
+        ),
+    ]
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        filters,
+        _empty_material_filters(),
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    assert len(results) == 1
+    transaction_ids = []
+    for transaction in results:
+        transaction_ids.append(transaction.transaction_id)
+    assert transaction_ids == [2]

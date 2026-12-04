@@ -132,7 +132,7 @@ class CustomersView(QTableView):
         index = self.indexAt(position)
         if not index.isValid():
             return
-        menu = CustomersContextMenu(self, self.customers_widget.customers_controller)
+        menu = CustomersContextMenu(self, self.customers_widget)
         menu.set_customer_index(index)
         if not self.menu_texts:
             ErrorHandler.handle_error(

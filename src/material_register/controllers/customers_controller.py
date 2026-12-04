@@ -70,7 +70,7 @@ class CustomersController:
             )
 
     def update_customer(self, customer_index: QModelIndex) -> None:
-        customer_id = CustomersController._get_id_from_index(customer_index)
+        customer_id = CustomersController.get_id_from_index(customer_index)
         if customer_id == -1:
             ErrorHandler.handle_error(
                 f"Invalid customer selection index: {self.__class__.__name__}",
@@ -110,7 +110,7 @@ class CustomersController:
             )
 
     def change_customer_active(self, customer_index: QModelIndex) -> None:
-        customer_id = CustomersController._get_id_from_index(customer_index)
+        customer_id = CustomersController.get_id_from_index(customer_index)
         if customer_id == -1:
             return
         customer_data = self.customers_model.get_customer_by_id(customer_id)
@@ -182,7 +182,7 @@ class CustomersController:
         customer.address_normalized = normalize_text(customer.address)
 
     @staticmethod
-    def _get_id_from_index(index: QModelIndex) -> int:
+    def get_id_from_index(index: QModelIndex) -> int:
         customer_id = index.data(Qt.ItemDataRole.UserRole)
         if customer_id is None or customer_id < 0:
             return -1

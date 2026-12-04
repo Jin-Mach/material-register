@@ -64,6 +64,37 @@ class AdvancedSearchController(QObject):
         self._material_filters = material_filters
         self._start_worker(filters, material_filters)
 
+    def start_history_filter(
+        self,
+        filters: list[AdvancedSearchDataclass] | None = None,
+        material_filters: MaterialFiltersDataclass | None = None,
+        refresh: bool = False,
+    ) -> None:
+        if self.thread is not None or self.worker is not None:
+            if refresh:
+                self._refresh_exists = True
+            return
+        self._refresh = refresh
+        if refresh:
+            filters = self._last_filters
+            material_filters = self._last_material_filters
+        filters = filters or []
+        material_filters = material_filters or MaterialFiltersDataclass(
+            operator="AND",
+            filters=[],
+        )
+        if not filters and not material_filters.filters:
+            return
+        self.search_widget.stacked_widget.setCurrentWidget(self.search_widget)
+        self.search_widget.search_actions_widget.set_search_buttons_state(True)
+        self.border_animation = BorderAnimation(
+            self.search_widget.transactions_group_box
+        )
+        self.border_animation.start_animation()
+        self._filters = filters
+        self._material_filters = material_filters
+        self._start_worker(filters, material_filters)
+
     def _start_worker(
         self,
         filters: list[AdvancedSearchDataclass],
