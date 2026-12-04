@@ -6,6 +6,7 @@ ADVANCED_SEARCH_COLUMNS = {
     "transaction_is_invoiced": "trans.is_invoiced",
     "transaction_notes": "trans.notes",
     "total": "total",
+    "commodity_id": "items.commodity_id",
     "customer_id": "trans.customer_id",
     "customer_subject_type": "cust.company",
     "customer_company_name": "cust.company_normalized",

@@ -1,5 +1,7 @@
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import QModelIndex, Qt
+
 from material_register.ui.dialogs.message_boxes import MessageBoxes
 from material_register.utils.normalizer import normalize_text
 
@@ -35,3 +37,10 @@ class InventoryController:
             self.inventory_widget.active_proxy.rowCount(),
             self.inventory_model.rowCount(),
         )
+
+    @staticmethod
+    def get_id_from_index(index: QModelIndex) -> int:
+        commodity_id = index.data(Qt.ItemDataRole.UserRole)
+        if commodity_id is None or commodity_id <= 0:
+            return -1
+        return commodity_id

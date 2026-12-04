@@ -1,6 +1,5 @@
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QTimer
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
@@ -65,7 +64,7 @@ class CustomersWidget(QWidget):
     def _setup_ui(self) -> None:
         self._setup_texts()
         self.customers_view.setModel(self.customers_model)
-        QTimer.singleShot(0, self.customers_view.setup_ui)
+        self.customers_view.setup_ui()
         self.customers_view.customContextMenuRequested.connect(
             self.customers_view.open_context_menu
         )

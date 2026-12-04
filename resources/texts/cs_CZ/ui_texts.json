@@ -111,6 +111,12 @@
   "InventoryActionsWidget": {
     "searchLineEditPlaceholderText": "Zadejte text pro vyhledávání..."
   },
+  "InventoryView": {
+    "transactionsHistoryMenuText": "Historie transakcí",
+    "allTransactionsActionText": "Všechny transakce",
+    "inTransactionsActionText": "Pouze výkup",
+    "outTransactionsActionText": "Pouze vývoz"
+  },
   "InventoryHistoryWidget": {
     "todayRadioButtonText": "Dnes",
     "weekRadioButtonText": "Tento týden",

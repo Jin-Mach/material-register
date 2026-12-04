@@ -98,6 +98,12 @@ DEFAULT_TEXTS = {
     },
     "InventoryWidget": {"countLabelText": "Displayed:"},
     "InventoryActionsWidget": {"searchLineEditPlaceholderText": "Enter search text..."},
+    "InventoryView": {
+        "transactionsHistoryMenuText": "Transaction history",
+        "allTransactionsActionText": "All transactions",
+        "inTransactionsActionText": "Purchases only",
+        "outTransactionsActionText": "Sales only",
+    },
     "InventoryHistoryWidget": {
         "todayRadioButtonText": "Today",
         "weekRadioButtonText": "This week",

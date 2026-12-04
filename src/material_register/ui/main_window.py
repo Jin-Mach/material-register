@@ -64,6 +64,7 @@ class MainWindow(QMainWindow):
             ignored_widgets=(
                 "transactionsView",
                 "customersView",
+                "inventoryView",
                 "searchTransactionsView",
             ),
         )
