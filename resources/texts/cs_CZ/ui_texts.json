@@ -665,7 +665,9 @@
   "MaterialFilterDialog": {
     "titleText": "Filtr materiálu",
     "categoryCheckBoxText": "Filtrovat dle kategorie:",
+    "categoryComboBoxPlaceholderText": "Vyber kategorii...",
     "commodityCheckBoxText": "Filtrovat dle položky:",
+    "commodityComboBoxPlaceholderText": "Vyber položku...",
     "materialAmountCheckBoxText": "Filtrovat dle množství položky:",
     "materialAmountOperatorItems": ["Menší než", "Rovná se", "Větší než"],
     "materialPricePerUnitCheckBoxText": "Filtrovat dle ceny za jednotku:",

@@ -180,8 +180,20 @@ class MaterialFilterDialog(QDialog):
 
     def _create_connection(self) -> None:
         self.category_check_box.toggled.connect(self._update_category_combobox_state)
+        self.category_check_box.toggled.connect(
+            lambda checked: self._setup_commodities_items()
+        )
+        self.category_combo_box.currentIndexChanged.connect(
+            self._setup_commodities_items
+        )
+        self.category_combo_box.currentIndexChanged.connect(
+            self._update_add_button_state
+        )
         self.commodity_check_box.toggled.connect(self._update_commodity_combobox_state)
         self.commodity_combo_box.currentIndexChanged.connect(self._update_amount_suffix)
+        self.commodity_combo_box.currentIndexChanged.connect(
+            self._update_add_button_state
+        )
         self.commodity_check_box.toggled.connect(
             self._update_commodity_sub_filters_state
         )
@@ -212,9 +224,9 @@ class MaterialFilterDialog(QDialog):
     def _setup_comboboxes(self) -> None:
         for category in self.categories:
             self.category_combo_box.addItem(category.name, category.id)
+        self.category_combo_box.setCurrentIndex(-1)
         self.category_combo_box.setDisabled(True)
-        for commodity in self.commodities:
-            self.commodity_combo_box.addItem(commodity.name, commodity.id)
+        self._setup_commodities_items()
         self.commodity_combo_box.setDisabled(True)
         self.material_amount_operator.addItems(self.material_amount_items)
         self.material_price_per_unit_operator.addItems(
@@ -229,6 +241,19 @@ class MaterialFilterDialog(QDialog):
             combobox.setItemData(0, self.LESS_THAN)
             combobox.setItemData(1, self.EQUAL_THAN)
             combobox.setItemData(2, self.MORE_THAN)
+
+    def _setup_commodities_items(self) -> None:
+        self.commodity_combo_box.clear()
+        if self.category_check_box.isChecked():
+            category_id = self.category_combo_box.currentData()
+            if category_id is None:
+                return
+        else:
+            category_id = None
+        for commodity in self.commodities:
+            if category_id is None or commodity.category_id == category_id:
+                self.commodity_combo_box.addItem(commodity.name, commodity.id)
+        self.commodity_combo_box.setCurrentIndex(-1)
 
     def _setup_spinboxes(self) -> None:
         spinboxes = [
@@ -342,11 +367,17 @@ class MaterialFilterDialog(QDialog):
                 check_box.setChecked(False)
 
     def _update_add_button_state(self) -> None:
-        self.add_filter_button.setDisabled(True)
-        for checkbox in [self.category_check_box, self.commodity_check_box]:
-            if checkbox.isChecked():
-                self.add_filter_button.setDisabled(False)
-                return
+        category_filter_selected = (
+            self.category_check_box.isChecked()
+            and self.category_combo_box.currentIndex() != -1
+        )
+        commodity_filter_selected = (
+            self.commodity_check_box.isChecked()
+            and self.commodity_combo_box.currentIndex() != -1
+        )
+        self.add_filter_button.setEnabled(
+            category_filter_selected or commodity_filter_selected
+        )
 
     def _update_amount_suffix(self) -> None:
         suffix = ""

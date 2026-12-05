@@ -650,7 +650,9 @@ DEFAULT_TEXTS = {
     "MaterialFilterDialog": {
         "titleText": "Material filter",
         "categoryCheckBoxText": "Filter by category:",
+        "categoryComboBoxPlaceholderText": "Select category...",
         "commodityCheckBoxText": "Filter by commodity:",
+        "commodityComboBoxPlaceholderText": "Select item...",
         "materialAmountCheckBoxText": "Filter by commodity quantity:",
         "materialAmountOperatorItems": ["Less than", "Equal to", "Greater than"],
         "materialPricePerUnitCheckBoxText": "Filter by unit price:",
