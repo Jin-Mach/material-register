@@ -86,7 +86,7 @@ After installing the dependencies, you can start the application with the follow
 
 ## License
 
-- This project is licensed under the MIT License.
+- This project is licensed under a proprietary license. See the [LICENSE](LICENSE) file for details.
 
 ## Credits
 
