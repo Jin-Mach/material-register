@@ -39,6 +39,7 @@ if TYPE_CHECKING:
 class InventoryHistoryWidget(QWidget):
     def __init__(self, inventory_widget: "InventoryWidget"):
         super().__init__(inventory_widget)
+        self.inventory_widget = inventory_widget
         self.inventory_history_model = DataInit.inventory_history_model
         self.setLayout(self._create_ui())
         self._setup_ui()

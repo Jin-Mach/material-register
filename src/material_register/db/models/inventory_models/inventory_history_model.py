@@ -1,6 +1,6 @@
 from typing import Any
 
-from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PySide6.QtCore import QAbstractTableModel, QDate, QModelIndex, Qt
 from PySide6.QtGui import QColor
 
 from material_register.db.config.model_constants import INVENTORY_HISTORY_MODEL_COLUMNS
@@ -41,6 +41,11 @@ class InventoryHistoryModel(QAbstractTableModel):
             and history_value < 0
         ):
             return QColor(INVENTORY_STOCK_STYLE)
+        if role == Qt.ItemDataRole.UserRole:
+            return QDate.fromString(
+                self.history_data[index.row()][0],
+                "yyyy-MM-dd",
+            )
         return None
 
     def headerData(
@@ -68,4 +73,10 @@ class InventoryHistoryModel(QAbstractTableModel):
         self.beginResetModel()
         self.history_data = history_data
         self.commodity_unit = commodity_unit
+        self.endResetModel()
+
+    def clear_data(self) -> None:
+        self.beginResetModel()
+        self.history_data = []
+        self.commodity_unit = ""
         self.endResetModel()

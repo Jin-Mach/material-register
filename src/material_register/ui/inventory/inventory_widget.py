@@ -94,6 +94,9 @@ class InventoryWidget(QWidget):
         self.inventory_view.customContextMenuRequested.connect(
             self.inventory_view.open_context_menu
         )
+        self.inventory_history_widget.inventory_history_view.customContextMenuRequested.connect(
+            self.inventory_history_widget.inventory_history_view.open_context_menu
+        )
 
     def _setup_texts(self) -> None:
         ui_texts = UiTexts.UI_TEXTS.get(self.__class__.__name__, {})

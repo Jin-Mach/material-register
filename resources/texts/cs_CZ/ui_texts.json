@@ -128,6 +128,12 @@
     "countLabelText": "Zobrazeno:",
     "valueLabelText": "Celkem:"
   },
+  "InventoryHistoryView": {
+    "transactionsHistoryMenuText": "Historie transakcí",
+    "allTransactionsActionText": "Všechny transakce",
+    "inTransactionsActionText": "Pouze výkup",
+    "outTransactionsActionText": "Pouze vývoz"
+  },
   "ExportWidget": {
     "summaryTabTitle": "Evidence materiálu",
     "transactionsTabTitle": "Přehled transakcí"

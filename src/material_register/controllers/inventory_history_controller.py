@@ -20,6 +20,7 @@ class InventoryHistoryController(QObject):
         self.inventory_history_widget = self.inventory_widget.inventory_history_widget
         self.worker = None
         self.thread = None
+        self.commodity_id = None
         self.commodity_name = ""
         self.commodity_unit = None
 
@@ -33,6 +34,11 @@ class InventoryHistoryController(QObject):
     ) -> None:
         if self.thread is not None or self.worker is not None:
             return
+        self.inventory_history_widget.inventory_history_model.clear_data()
+        self.inventory_history_widget.set_info_text("")
+        self.inventory_history_widget.set_count_text(0)
+        self.inventory_history_widget.set_value_text(0, "")
+        self.commodity_id = commodity_id
         self.commodity_name = commodity_name
         self.commodity_unit = commodity_unit
         self.thread = QThread()

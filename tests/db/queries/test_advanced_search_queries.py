@@ -105,7 +105,9 @@ def sample_data(connection: QSqlDatabase, schema) -> None:
     """)
     query.exec("""
         INSERT INTO commodities (id, name, unit, category_id)
-        VALUES (1, 'Steel', 'kg', 1)
+        VALUES
+            (1, 'Steel', 'kg', 1),
+            (2, 'Copper', 'kg', 1)
     """)
     query.exec("""
         INSERT INTO transactions (
@@ -127,7 +129,7 @@ def sample_data(connection: QSqlDatabase, schema) -> None:
         VALUES
             (1, 1, 1, 10, 20),
             (2, 2, 1, 10, 20),
-            (3, 3, 1, 5, 30)
+            (3, 3, 2, 5, 30)
     """)
 
 
@@ -350,11 +352,11 @@ def test_load_material(
 ) -> None:
     success, results = AdvancedSearchQueries.load_material(connection, "", "", [])
     assert success is True
-    assert len(results) == 1
-    assert results[0].category_name == "Metals"
-    assert results[0].commodity_name == "Steel"
-    assert results[0].commodity_unit == "kg"
-    assert results[0].total == 5.0
+    assert len(results) == 2
+    results_by_name = {}
+    for result in results:
+        results_by_name[result.commodity_name] = result.total
+    assert results_by_name == {"Copper": 5.0, "Steel": 0.0}
 
 
 def test_load_material_where_filter(
@@ -367,11 +369,11 @@ def test_load_material_where_filter(
         connection, where, "", params
     )
     assert success is True
-    assert len(results) == 1
-    assert results[0].category_name == "Metals"
-    assert results[0].commodity_name == "Steel"
-    assert results[0].commodity_unit == "kg"
-    assert results[0].total == 15.0
+    assert len(results) == 2
+    results_by_name = {}
+    for result in results:
+        results_by_name[result.commodity_name] = result.total
+    assert results_by_name == {"Copper": 5.0, "Steel": 10.0}
 
 
 def test_load_material_having_amount_filter(
@@ -388,11 +390,11 @@ def test_load_material_having_amount_filter(
         connection, "", having, params
     )
     assert success is True
-    assert len(results) == 1
-    assert results[0].category_name == "Metals"
-    assert results[0].commodity_name == "Steel"
-    assert results[0].commodity_unit == "kg"
-    assert results[0].total == 15.0
+    assert len(results) == 2
+    results_by_name = {}
+    for result in results:
+        results_by_name[result.commodity_name] = result.total
+    assert results_by_name == {"Copper": 5.0, "Steel": 10.0}
 
 
 def test_load_material_where_and_having_amount_filters(
@@ -410,11 +412,11 @@ def test_load_material_where_and_having_amount_filters(
         connection, where, having, params
     )
     assert success is True
-    assert len(results) == 1
-    assert results[0].category_name == "Metals"
-    assert results[0].commodity_name == "Steel"
-    assert results[0].commodity_unit == "kg"
-    assert results[0].total == 15.0
+    assert len(results) == 2
+    results_by_name = {}
+    for result in results:
+        results_by_name[result.commodity_name] = result.total
+    assert results_by_name == {"Copper": 5.0, "Steel": 10.0}
 
 
 def test_load_material_no_matching_transactions(
@@ -527,9 +529,11 @@ def test_load_material_with_builder_amount_filter_excludes_out_quantity(
         params,
     )
     assert success is True
-    assert len(results) == 1
-    assert results[0].commodity_name == "Steel"
-    assert results[0].total == 15.0
+    assert len(results) == 2
+    results_by_name = {}
+    for result in results:
+        results_by_name[result.commodity_name] = result.total
+    assert results_by_name == {"Copper": 5.0, "Steel": 10.0}
 
 
 def test_load_transactions_with_material_amount_and_total_price_filters(
@@ -666,7 +670,7 @@ def test_load_transactions_with_material_category_and_commodity_filters(
     transaction_ids = []
     for transaction in results:
         transaction_ids.append(transaction.transaction_id)
-    assert transaction_ids == [3, 2, 1]
+    assert transaction_ids == [2, 1]
 
 
 def test_load_transactions_with_customer_filter(
@@ -760,3 +764,96 @@ def test_load_transactions_with_customer_and_out_filter(
     for transaction in results:
         transaction_ids.append(transaction.transaction_id)
     assert transaction_ids == [2]
+
+
+def test_load_transactions_with_material_date_filter(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    filters = [
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["transaction_created_at"],
+            query="BETWEEN ? AND ?",
+            value=("2026-10-19 00:00:00", "2026-10-20 23:59:59"),
+        )
+    ]
+    material_filters = MaterialFiltersDataclass(
+        operator="AND",
+        filters=[MaterialSearchDataclass(commodity_id=1)],
+    )
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        filters,
+        material_filters,
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    transaction_ids = []
+    for transaction in results:
+        transaction_ids.append(transaction.transaction_id)
+    assert transaction_ids == [2]
+
+
+def test_load_transactions_with_material_date_and_in_filter(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    filters = [
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["transaction_created_at"],
+            query="BETWEEN ? AND ?",
+            value=("2026-10-19 00:00:00", "2026-10-20 23:59:59"),
+        ),
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["transaction_type"],
+            query="= ?",
+            value="IN",
+        ),
+    ]
+    material_filters = MaterialFiltersDataclass(
+        operator="AND",
+        filters=[MaterialSearchDataclass(commodity_id=1)],
+    )
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        filters,
+        material_filters,
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    transaction_ids = []
+    for transaction in results:
+        transaction_ids.append(transaction.transaction_id)
+    assert transaction_ids == []
+
+
+def test_load_transactions_with_material_date_and_invalid_commodity_filter(
+    connection: QSqlDatabase,
+    sample_data,
+) -> None:
+    filters = [
+        AdvancedSearchDataclass(
+            clause=WHERE_CLAUSE,
+            column_name=ADVANCED_SEARCH_COLUMNS["transaction_created_at"],
+            query="BETWEEN ? AND ?",
+            value=("2026-10-19 00:00:00", "2026-10-20 23:59:59"),
+        )
+    ]
+    material_filters = MaterialFiltersDataclass(
+        operator="AND",
+        filters=[MaterialSearchDataclass(commodity_id=3)],
+    )
+    where, having, params = AdvancedFilterBuilder.create_advanced_filter(
+        filters,
+        material_filters,
+    )
+    success, results = AdvancedSearchQueries.load_transactions(
+        connection, where, having, params
+    )
+    assert success is True
+    assert results == []

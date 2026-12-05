@@ -65,6 +65,7 @@ class MainWindow(QMainWindow):
                 "transactionsView",
                 "customersView",
                 "inventoryView",
+                "inventoryHistoryView",
                 "searchTransactionsView",
             ),
         )

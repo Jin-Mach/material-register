@@ -115,6 +115,12 @@ DEFAULT_TEXTS = {
         "countLabelText": "Displayed:",
         "valueLabelText": "Total:",
     },
+    "InventoryHistoryView": {
+        "transactionsHistoryMenuText": "Transaction history",
+        "allTransactionsActionText": "All transactions",
+        "inTransactionsActionText": "Purchases only",
+        "outTransactionsActionText": "Sales only",
+    },
     "ExportWidget": {
         "summaryTabTitle": "Material summary",
         "transactionsTabTitle": "Transactions",
