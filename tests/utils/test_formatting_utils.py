@@ -1,3 +1,5 @@
+import sqlite3
+
 import pytest
 from PySide6.QtCore import QDate, QDateTime, QLocale, QTime
 
@@ -20,14 +22,14 @@ from material_register.utils.formatting_utils import (
     [
         (1234.56, 1234.6),
         (1.24, 1.2),
-        (1.25, 1.2),
+        (1.25, 1.3),
         (1.35, 1.4),
         (1.26, 1.3),
         (-1.24, -1.2),
-        (-1.25, -1.2),
+        (-1.25, -1.3),
         (-1.35, -1.4),
         (-1.26, -1.3),
-        (2.25, 2.2),
+        (2.25, 2.3),
         (2.35, 2.4),
         (0.0, 0.0),
         (-0.0, 0.0),
@@ -160,3 +162,17 @@ def test_format_sql_date_to_locale(sql_date: str, expected_date: QDate) -> None:
         QLocale.FormatType.ShortFormat,
     )
     assert format_sql_date_to_locale(sql_date) == expected
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [0.25, -0.25, 1.25, -1.25, 0.3 * 0.5, -0.3 * 0.5],
+)
+def test_financial_amount_matches_sqlite(amount: float) -> None:
+    connection = sqlite3.connect(":memory:")
+    try:
+        cursor = connection.execute("SELECT ROUND(?, 1)", (amount,))
+        sqlite_result = cursor.fetchone()[0]
+    finally:
+        connection.close()
+    assert round_financial_amount(amount) == sqlite_result

@@ -1,3 +1,5 @@
+from decimal import ROUND_HALF_UP, Decimal
+
 from PySide6.QtCore import QDate, QDateTime, QLocale, QTimeZone
 
 DATE_FORMAT = "yyyy-MM-dd HH:mm:ss"
@@ -6,7 +8,9 @@ _locale = QLocale()
 
 
 def round_financial_amount(amount: float) -> float:
-    return round(amount, 1)
+    return float(
+        Decimal.from_float(amount).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    )
 
 
 def format_number_to_locale(number: float) -> str:
