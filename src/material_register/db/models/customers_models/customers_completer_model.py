@@ -24,15 +24,6 @@ class CustomersCompleterModel(QStandardItemModel):
         self.clear()
         self._load_customers(customers)
 
-    def get_customer_by_text(self, name: str) -> Customer | None:
-        customer = None
-        for row in range(self.rowCount()):
-            index = self.index(row, 0)
-            if self.data(index, Qt.ItemDataRole.UserRole + 10) == name:
-                customer = self.data(index, Qt.ItemDataRole.UserRole)
-                break
-        return customer
-
     @staticmethod
     def format_customer(customer: Customer) -> tuple[str, str]:
         if customer.company:

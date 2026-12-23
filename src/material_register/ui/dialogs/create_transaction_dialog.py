@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QRegularExpression
+from PySide6.QtCore import QModelIndex, QRegularExpression, Qt
 from PySide6.QtGui import QRegularExpressionValidator, QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
@@ -158,7 +158,7 @@ class CreateTransactionDialog(QDialog):
     def _create_connection(self) -> None:
         self.continue_transaction_button.clicked.connect(self.accept)
         self.cancel_transaction_button.clicked.connect(self.reject)
-        self.completer.activated.connect(self._on_customer_selected)
+        self.completer.activated[QModelIndex].connect(self._on_customer_selected)
         self.customer_name_input.textEdited.connect(self._customer_name_edited)
 
     def _setup_completer(self, completer_model: "CustomersCompleterModel") -> None:
@@ -191,8 +191,8 @@ class CreateTransactionDialog(QDialog):
             return
         self._setup_items()
 
-    def _on_customer_selected(self, text: str) -> None:
-        customer = self.completer_model.get_customer_by_text(text)
+    def _on_customer_selected(self, customer_index: QModelIndex) -> None:
+        customer = customer_index.data(Qt.ItemDataRole.UserRole)
         if customer is None:
             return
         self.selected_customer = customer
