@@ -121,8 +121,18 @@ class CustomersView(QTableView):
         address_column = model.fieldIndex("address")
         active_column = model.fieldIndex("active")
         self.resizeColumnsToContents()
+        header = self.horizontalHeader()
         for col in range(model.columnCount()):
-            if col in (address_column, active_column):
+            if col == address_column:
+                continue
+            if col == active_column:
+                header_text = model.headerData(
+                    col,
+                    Qt.Orientation.Horizontal,
+                    Qt.ItemDataRole.DisplayRole,
+                )
+                width = header.fontMetrics().horizontalAdvance(str(header_text))
+                self.setColumnWidth(col, width + CUSTOMERS_HORIZONTAL_PADDING // 2)
                 continue
             self.setColumnWidth(
                 col, self.columnWidth(col) + CUSTOMERS_HORIZONTAL_PADDING
