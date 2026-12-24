@@ -61,6 +61,7 @@
     "companyIdText": "Company ID:",
     "customerNameText": "Customer:",
     "documentNumberText": "Document:",
+    "notesText": "Notes:",
     "transactionTypeText": "Type:",
     "IN": "Purchase",
     "OUT": "Issue",

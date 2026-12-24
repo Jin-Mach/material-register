@@ -61,6 +61,7 @@
     "companyIdText": "IČO:",
     "customerNameText": "Zákazník:",
     "documentNumberText": "Doklad:",
+    "notesText": "Poznámky:",
     "transactionTypeText": "Typ:",
     "IN": "Výkup",
     "OUT": "Vývoz",

@@ -798,6 +798,7 @@ EXPORT_KEYS = [
     ("TransactionDocument", "companyIdText"),
     ("TransactionDocument", "customerNameText"),
     ("TransactionDocument", "documentNumberText"),
+    ("TransactionDocument", "notesText"),
     ("TransactionDocument", "transactionTypeText"),
     ("TransactionDocument", "IN"),
     ("TransactionDocument", "OUT"),

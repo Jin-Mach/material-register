@@ -166,6 +166,13 @@ def create_transaction_customer_section(
             ),
             "",
         ],
+        [
+            Paragraph(
+                f"{export_texts.get('notesText', _ERROR_TEXT)}<br/>{transaction.transaction_notes}",
+                paragraph_style(REGULAR_FONT, STANDARD_FONT_SIZE, "left"),
+            ),
+            "",
+        ],
     ]
     table = Table(
         data,
@@ -177,6 +184,7 @@ def create_transaction_customer_section(
                 ("SPAN", (0, 1), (1, 1)),
                 ("SPAN", (0, 2), (1, 2)),
                 ("SPAN", (0, 3), (1, 3)),
+                ("SPAN", (0, 4), (1, 4)),
                 ("ALIGN", (0, 0), (0, 0), "LEFT"),
                 ("ALIGN", (1, 0), (1, 0), "RIGHT"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 5),
