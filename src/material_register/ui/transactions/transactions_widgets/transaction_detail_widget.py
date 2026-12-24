@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QTabWidget,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -157,13 +158,10 @@ class TransactionDetailWidget(QWidget):
         main_layout = QVBoxLayout()
         main_layout.setSpacing(UI_SPACING)
         main_layout.setContentsMargins(*UI_MARGINS_5)
-        self.notes_label = QLabel()
-        self.notes_label.setObjectName("notesLabel")
-        self.notes_label.setAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
-        )
-        self.notes_label.setWordWrap(True)
-        main_layout.addWidget(self.notes_label)
+        self.notes_text_edit = QTextEdit()
+        self.notes_text_edit.setObjectName("notesTextEdit")
+        self.notes_text_edit.setReadOnly(True)
+        main_layout.addWidget(self.notes_text_edit)
         self.notes_group_box.setLayout(main_layout)
         return self.notes_group_box
 
@@ -194,7 +192,7 @@ class TransactionDetailWidget(QWidget):
         self.customer_name.setText(str(create_data.get("customer", "")))
         self.customer_document.setText(str(create_data.get("documentNumber", "")))
         self.address_label.setText(str(create_data.get("address", "")))
-        self.notes_label.setText(str(create_data.get("notes", "")))
+        self.notes_text_edit.setPlainText(str(create_data.get("notes", "")))
         self.customer_group_box.layout().activate()
 
     def _apply_payment_data(self, create_data: dict[str, str | int]) -> None:
@@ -247,7 +245,7 @@ class TransactionDetailWidget(QWidget):
         self.customer_name.clear()
         self.customer_document.clear()
         self.address_label.clear()
-        self.notes_label.clear()
+        self.notes_text_edit.clear()
         self.payment_info.clear()
         self.is_invoiced_checkbox.setChecked(False)
         self.payment_info.hide()
